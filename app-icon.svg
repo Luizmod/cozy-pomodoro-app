@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FCF5E8" />
+      <stop offset="1" stop-color="#F0E0C9" />
+    </linearGradient>
+    <radialGradient id="tomato" cx="36%" cy="30%" r="78%">
+      <stop offset="0" stop-color="#EDA07E" />
+      <stop offset="0.55" stop-color="#D9805F" />
+      <stop offset="1" stop-color="#C26444" />
+    </radialGradient>
+    <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#A3BC9F" />
+      <stop offset="1" stop-color="#7D9978" />
+    </linearGradient>
+  </defs>
+
+  <rect width="1024" height="1024" rx="232" fill="url(#bg)" />
+
+  <ellipse cx="512" cy="784" rx="258" ry="42" fill="#B98763" opacity="0.2" />
+
+  <circle cx="512" cy="552" r="292" fill="url(#tomato)" />
+
+  <ellipse
+    cx="404"
+    cy="432"
+    rx="96"
+    ry="62"
+    fill="#F8CBB3"
+    opacity="0.55"
+    transform="rotate(-26 404 432)"
+  />
+
+  <path
+    d="M512 276c26-90 98-146 186-154-24 76-92 136-186 154Z"
+    fill="url(#leaf)"
+  />
+  <path
+    d="M512 276c-20-76-78-126-158-138 18 66 76 118 158 138Z"
+    fill="#7D9978"
+  />
+  <path
+    d="M512 258c0-48 10-86 28-116"
+    fill="none"
+    stroke="#6E8A6A"
+    stroke-linecap="round"
+    stroke-width="20"
+  />
+
+  <circle
+    cx="512"
+    cy="552"
+    r="150"
+    fill="none"
+    stroke="#FFF6EA"
+    stroke-opacity="0.32"
+    stroke-width="14"
+  />
+  <path
+    d="M512 552V436"
+    fill="none"
+    stroke="#FFF6EA"
+    stroke-linecap="round"
+    stroke-width="22"
+  />
+  <path
+    d="M512 552l86 58"
+    fill="none"
+    stroke="#FFF6EA"
+    stroke-linecap="round"
+    stroke-width="22"
+  />
+  <circle cx="512" cy="552" r="22" fill="#FFF6EA" />
+</svg>
