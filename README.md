@@ -44,6 +44,7 @@ El instalador (MSI y NSIS) queda en `src-tauri/target/release/bundle/`.
 - **Iniciar / Pausar**: botón principal o la tecla `Espacio`.
 - **Reiniciar**: vuelve la fase actual a su duración completa (`R`).
 - **Saltar**: pasa a la siguiente fase sin contar el pomodoro (`S`).
+- **Ambiente**: reproduce lluvia, tormenta, bosque nocturno, tarde ventosa o riachuelo acogedor. Puedes ajustar el volumen y pausar el sonido desde el mismo panel. Las grabaciones vienen incluidas en la app y funcionan sin conexión. La selección y el volumen se guardan entre sesiones. Consulta las [fuentes y licencias de audio](src/assets/ambient/FUENTES.md).
 - **Ajustes**: duraciones, descanso largo cada N enfoques, auto-inicio, sonido, notificaciones, tema (claro / oscuro / sistema) e inicio con Windows.
 - **Bandeja**: cerrar la ventana la oculta; la app sigue corriendo. El menú de la bandeja permite mostrar/ocultar, iniciar/pausar y salir.
 - El contador de pomodoros del día se guarda y se reinicia solo al cambiar de fecha.

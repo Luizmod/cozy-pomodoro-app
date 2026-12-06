@@ -2,7 +2,7 @@ import type { Phase } from "./timer";
 
 let audioContext: AudioContext | null = null;
 
-function getContext(): AudioContext | null {
+export function getAudioContext(): AudioContext | null {
   if (typeof AudioContext === "undefined") return null;
   if (audioContext === null) {
     audioContext = new AudioContext();
@@ -12,7 +12,7 @@ function getContext(): AudioContext | null {
 
 /** Desbloquea el audio en el primer gesto del usuario. */
 export function primeAudio(): void {
-  const context = getContext();
+  const context = getAudioContext();
   if (context !== null && context.state === "suspended") {
     void context.resume();
   }
@@ -20,7 +20,7 @@ export function primeAudio(): void {
 
 /** Campanita suave, sin archivos: dos o tres notas con envolvente. */
 export function playChime(finished: Phase): void {
-  const context = getContext();
+  const context = getAudioContext();
   if (context === null) return;
 
   if (context.state === "suspended") {

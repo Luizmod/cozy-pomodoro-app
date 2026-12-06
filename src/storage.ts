@@ -1,3 +1,4 @@
+import { isAmbientScene, type AmbientScene } from "./ambient";
 import {
   DEFAULT_CONFIG,
   type Phase,
@@ -10,6 +11,8 @@ export type Theme = "light" | "dark" | "system";
 
 export interface Settings extends TimerConfig {
   soundEnabled: boolean;
+  ambientScene: AmbientScene;
+  ambientVolume: number;
   notificationsEnabled: boolean;
   startWithWindows: boolean;
   theme: Theme;
@@ -18,6 +21,8 @@ export interface Settings extends TimerConfig {
 export const DEFAULT_SETTINGS: Settings = {
   ...DEFAULT_CONFIG,
   soundEnabled: true,
+  ambientScene: "rain",
+  ambientVolume: 40,
   notificationsEnabled: true,
   startWithWindows: false,
   theme: "system",
@@ -76,6 +81,12 @@ function sanitizeSettings(value: unknown): Settings {
     longBreakInterval: Math.round(numberOr(value.longBreakInterval, 2, 12, 4)),
     autoStartNext: boolOr(value.autoStartNext, false),
     soundEnabled: boolOr(value.soundEnabled, true),
+    ambientScene: isAmbientScene(value.ambientScene)
+      ? value.ambientScene
+      : DEFAULT_SETTINGS.ambientScene,
+    ambientVolume: Math.round(
+      numberOr(value.ambientVolume, 0, 100, DEFAULT_SETTINGS.ambientVolume),
+    ),
     notificationsEnabled: boolOr(value.notificationsEnabled, true),
     startWithWindows: boolOr(value.startWithWindows, false),
     theme: themeOr(value.theme, "system"),

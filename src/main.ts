@@ -5,6 +5,12 @@ import "./styles.css";
 
 import type { Window as TauriWindow } from "@tauri-apps/api/window";
 
+import {
+  AMBIENT_SCENES,
+  isAmbientScene,
+  startAmbient,
+  type AmbientPlayback,
+} from "./ambient";
 import { readAutostartEnabled, setAutostartEnabled } from "./autostart";
 import { notifyPhase } from "./notify";
 import { isTauri } from "./platform";
@@ -70,6 +76,14 @@ const todayLabelEl = byId<HTMLSpanElement>("today-label");
 const primaryEl = byId<HTMLButtonElement>("primary");
 const resetEl = byId<HTMLButtonElement>("reset");
 const skipEl = byId<HTMLButtonElement>("skip");
+const ambientToggle = byId<HTMLButtonElement>("ambient-toggle");
+const ambientPanel = byId<HTMLElement>("ambient-panel");
+const ambientScene = byId<HTMLSelectElement>("ambient-scene");
+const ambientVolume = byId<HTMLInputElement>("ambient-volume");
+const ambientLevel = byId<HTMLSpanElement>("ambient-level");
+const ambientPlay = byId<HTMLButtonElement>("ambient-play");
+const ambientIndicator = byId<HTMLSpanElement>("ambient-indicator");
+const ambientError = byId<HTMLParagraphElement>("ambient-error");
 const settingsToggleEl = byId<HTMLButtonElement>("settings-toggle");
 const settingsPanelEl = byId<HTMLElement>("settings-panel");
 const settingsCloseEl = byId<HTMLButtonElement>("settings-close");
@@ -99,6 +113,7 @@ const autostartInput = byId<HTMLInputElement>("setting-autostart");
 const themeMedia = window.matchMedia("(prefers-color-scheme: dark)");
 
 let settings = loadSettings();
+let ambientPlayback: AmbientPlayback | null = null;
 let timer = loadInitialTimer(settings);
 let windowHandle: TauriWindow | null = null;
 let lastNativeTitle = "";
@@ -292,7 +307,47 @@ function syncSettingsForm(): void {
   applyTheme(settings.theme);
 }
 
+function renderAmbient(): void {
+  const playing = ambientPlayback !== null;
+  ambientScene.value = settings.ambientScene;
+  ambientVolume.value = String(settings.ambientVolume);
+  ambientLevel.textContent = `${settings.ambientVolume} %`;
+  ambientPlay.textContent = playing ? "Pausar" : "Reproducir";
+  ambientToggle.classList.toggle("is-playing", playing);
+  ambientIndicator.textContent = playing
+    ? ` · ${AMBIENT_SCENES[settings.ambientScene]} en reproducción`
+    : "";
+}
+
+function stopAmbient(): void {
+  ambientPlayback?.stop();
+  ambientPlayback = null;
+}
+
+function playAmbient(): void {
+  stopAmbient();
+  ambientError.textContent = "";
+
+  function showError(): void {
+    stopAmbient();
+    ambientError.textContent = "No se pudo reproducir el ambiente. Intenta reproducirlo de nuevo.";
+    renderAmbient();
+  }
+
+  try {
+    const playback = startAmbient(settings.ambientScene, settings.ambientVolume);
+    ambientPlayback = playback;
+    void playback.ready.catch(() => {
+      if (ambientPlayback === playback) showError();
+    });
+    renderAmbient();
+  } catch {
+    showError();
+  }
+}
+
 function openSettings(): void {
+  ambientPanel.hidePopover();
   settingsPanelEl.hidden = false;
   appEl.inert = true;
   settingsToggleEl.setAttribute("aria-expanded", "true");
@@ -330,6 +385,7 @@ function readSettingsFromForm(): Settings {
   );
 
   return {
+    ...settings,
     focusMinutes: readNumber(focusInput, settings.focusMinutes, 1, 120),
     shortBreakMinutes: readNumber(
       shortInput,
@@ -405,6 +461,37 @@ skipEl.addEventListener("click", () => {
 settingsToggleEl.addEventListener("click", openSettings);
 settingsCloseEl.addEventListener("click", closeSettings);
 
+for (const [scene, label] of Object.entries(AMBIENT_SCENES)) {
+  ambientScene.add(new Option(label, scene));
+}
+
+ambientScene.addEventListener("change", () => {
+  const scene = ambientScene.value;
+  if (!isAmbientScene(scene)) return;
+
+  settings = { ...settings, ambientScene: scene };
+  saveSettings(settings);
+  ambientError.textContent = "";
+  if (ambientPlayback) playAmbient();
+});
+
+ambientVolume.addEventListener("input", () => {
+  settings = { ...settings, ambientVolume: ambientVolume.valueAsNumber };
+  ambientPlayback?.setVolume(settings.ambientVolume);
+  ambientLevel.textContent = `${settings.ambientVolume} %`;
+});
+
+ambientVolume.addEventListener("change", () => saveSettings(settings));
+
+ambientPlay.addEventListener("click", () => {
+  if (ambientPlayback) {
+    stopAmbient();
+    renderAmbient();
+  } else {
+    playAmbient();
+  }
+});
+
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && !settingsPanelEl.hidden) {
     closeSettings();
@@ -413,6 +500,13 @@ document.addEventListener("keydown", (event) => {
 
   if (!settingsPanelEl.hidden) {
     trapFocusInSettings(event);
+    return;
+  }
+
+  if (
+    ambientPanel.matches(":popover-open") ||
+    (event.code === "Space" && event.target === ambientToggle)
+  ) {
     return;
   }
 
@@ -456,7 +550,7 @@ function trapFocusInSettings(event: KeyboardEvent): void {
 
   const focusable = Array.from(
     settingsPanelEl.querySelectorAll<HTMLElement>(
-      'button:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      'button:not([disabled]), input:not([disabled]), select:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
     ),
   );
   if (focusable.length === 0) return;
@@ -509,6 +603,9 @@ settingsResetEl.addEventListener("click", () => {
   settings = { ...DEFAULT_SETTINGS };
   saveSettings(settings);
   syncSettingsForm();
+  stopAmbient();
+  ambientError.textContent = "";
+  renderAmbient();
 
   if (timer.status === "idle") {
     timer = { ...timer, remainingMs: phaseDurationMs(timer.phase, settings) };
@@ -565,6 +662,7 @@ window.setInterval(() => {
 }, 250);
 
 applyTheme(settings.theme);
+renderAmbient();
 persistTimer();
 render();
 holdBackgroundLock();
