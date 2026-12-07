@@ -1,8 +1,9 @@
 import type { Phase } from "./timer";
 import bowlUrl from "./assets/cuenco-descanso.wav?url";
+import gongUrl from "./assets/gong-suave.wav?url";
 
 let audioContext: AudioContext | null = null;
-let bowlBuffer: Promise<AudioBuffer> | undefined;
+const clipBuffers = new Map<string, Promise<AudioBuffer>>();
 
 export function getAudioContext(): AudioContext | null {
   if (typeof AudioContext === "undefined") return null;
@@ -20,17 +21,39 @@ export function primeAudio(): void {
   }
 }
 
-function loadBowl(context: AudioContext): Promise<AudioBuffer> {
-  bowlBuffer ??= fetch(bowlUrl)
+function loadClip(context: AudioContext, url: string): Promise<AudioBuffer> {
+  const cached = clipBuffers.get(url);
+  if (cached) return cached;
+
+  const clip = fetch(url)
     .then(async (response) => {
-      if (!response.ok) throw new Error("No se pudo cargar el cuenco");
+      if (!response.ok) throw new Error("No se pudo cargar el aviso sonoro");
       return context.decodeAudioData(await response.arrayBuffer());
     })
     .catch((error: unknown) => {
-      bowlBuffer = undefined;
+      clipBuffers.delete(url);
       throw error;
     });
-  return bowlBuffer;
+  clipBuffers.set(url, clip);
+  return clip;
+}
+
+async function playClip(context: AudioContext, url: string): Promise<void> {
+  const buffer = await loadClip(context, url);
+  const source = context.createBufferSource();
+  const gain = context.createGain();
+  source.buffer = buffer;
+  gain.gain.value = 0.42;
+  source.connect(gain).connect(context.destination);
+  source.addEventListener("ended", () => gain.disconnect(), { once: true });
+  source.start();
+}
+
+export function playFocusStartGong(): void {
+  const context = getAudioContext();
+  if (context) void playClip(context, gongUrl).catch(() => {
+    // Un fallo de audio no impide que comience la sesión.
+  });
 }
 
 /** El cuenco señala el final del descanso. La campanita avisa del fin del enfoque. */
@@ -43,15 +66,7 @@ export function playChime(finished: Phase): void {
   }
 
   if (finished !== "focus") {
-    void loadBowl(context).then((buffer) => {
-      const source = context.createBufferSource();
-      const gain = context.createGain();
-      source.buffer = buffer;
-      gain.gain.value = 0.42;
-      source.connect(gain).connect(context.destination);
-      source.addEventListener("ended", () => gain.disconnect(), { once: true });
-      source.start();
-    }).catch(() => playNotes(context, finished));
+    void playClip(context, bowlUrl).catch(() => playNotes(context, finished));
     return;
   }
 

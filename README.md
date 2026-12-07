@@ -42,6 +42,7 @@ El instalador (MSI y NSIS) queda en `src-tauri/target/release/bundle/`.
 ## Cómo se usa la app
 
 - **Iniciar / Pausar**: botón principal o la tecla `Espacio`.
+- **Gong suave**: avisa al iniciar manualmente un enfoque desde el botón principal o con `Espacio`. Suena si «Sonido suave al terminar» está habilitado y el inicio automático está desactivado.
 - **Reiniciar**: vuelve la fase actual a su duración completa (`R`).
 - **Saltar**: pasa a la siguiente fase sin contar el pomodoro (`S`).
 - **Aviso de fin de fase**: la campanita indica que terminó el enfoque. Un cuenco tibetano señala el fin de los descansos cortos y largos. Ambos avisos se controlan con «Sonido suave al terminar» en Ajustes.

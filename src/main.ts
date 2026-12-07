@@ -14,7 +14,7 @@ import {
 import { readAutostartEnabled, setAutostartEnabled } from "./autostart";
 import { notifyPhase } from "./notify";
 import { isTauri } from "./platform";
-import { playChime, primeAudio } from "./sound";
+import { playChime, playFocusStartGong, primeAudio } from "./sound";
 import {
   DEFAULT_SETTINGS,
   loadSettings,
@@ -428,21 +428,28 @@ function commitSettings(next: Settings): void {
   render();
 }
 
-function toggleTimer(): void {
+function toggleTimer(fromPlayControl = false): void {
   primeAudio();
   const now = Date.now();
+  const playStartCue =
+    fromPlayControl &&
+    timer.phase === "focus" &&
+    timer.status === "idle" &&
+    settings.soundEnabled &&
+    !settings.autoStartNext;
 
   timer =
     timer.status === "running"
       ? pauseTimer(timer, now)
       : startTimer(timer, settings, now);
 
+  if (playStartCue) playFocusStartGong();
   persistTimer();
   updateTray(true);
   render(now);
 }
 
-primaryEl.addEventListener("click", toggleTimer);
+primaryEl.addEventListener("click", () => toggleTimer(true));
 
 resetEl.addEventListener("click", () => {
   timer = resetTimer(timer, settings);
@@ -532,7 +539,7 @@ document.addEventListener("keydown", (event) => {
   switch (event.code) {
     case "Space":
       event.preventDefault();
-      toggleTimer();
+      toggleTimer(true);
       break;
     case "KeyR":
       event.preventDefault();
