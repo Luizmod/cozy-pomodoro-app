@@ -1,6 +1,6 @@
 [package]
 name = "cozy-pomodoro"
-version = "1.1.0"
+version = "1.1.1"
 description = "Cozy Pomodoro"
 authors = ["luizm"]
 edition = "2024"
